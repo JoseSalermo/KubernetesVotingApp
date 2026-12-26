@@ -21,3 +21,13 @@ spec:
         ports:
           - containerPort: 6379
             name: redis
+        readinessProbe:
+          exec:
+            command:
+              - sh
+              - -c
+              - redis-cli -h 127.0.0.1 -p 6379 ping | grep -q '^PONG$'
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3

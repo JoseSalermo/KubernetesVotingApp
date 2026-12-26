@@ -50,6 +50,18 @@ kubectl delete -f deployments/
 
 This also deletes the PersistentVolumeClaim, and the stored votes with it.
 
+## Health checks
+
+| Component | Readiness | Liveness |
+|---|---|---|
+| `vote`, `result` | HTTP `GET /` | HTTP `GET /` |
+| `db` | `pg_isready` over TCP | None |
+| `redis` | `redis-cli ping` must answer `PONG` | None |
+
+- A failed readiness probe stops traffic to the pod. A failed liveness probe restarts the container.
+- `db` has no liveness probe on purpose: restarting Postgres while it is slow or recovering could make things worse.
+- `worker` has no probes because it has no port and nothing connects to it.
+
 ## Things to try
 
 Generate load and watch `vote` scale out. A HorizontalPodAutoscaler keeps it between 1 and 5 pods, aiming for an average of 50% of the requested CPU:
@@ -71,6 +83,8 @@ Release a broken image, then roll back. The site stays up throughout:
 kubectl set image deployment/vote vote=dockersamples/examplevotingapp_vote:nope
 kubectl rollout undo deployment/vote
 ```
+
+Change a probe path in `vote-deployment.yaml` to `/nope` and apply it. A bad readiness path stalls the rollout and the old pod keeps serving. A bad liveness path gets through the rollout, then keeps restarting a healthy app.
 
 Stop the worker and keep voting. Votes wait in Redis until it returns:
 

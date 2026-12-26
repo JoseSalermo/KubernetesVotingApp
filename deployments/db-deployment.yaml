@@ -31,6 +31,10 @@ spec:
         volumeMounts:
           - mountPath: /var/lib/postgresql/data
             name: data
+        readinessProbe:
+          exec:
+            command: ["pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+          periodSeconds: 5
       volumes:
         - name: data
           persistentVolumeClaim:
