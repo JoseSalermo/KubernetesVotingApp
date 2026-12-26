@@ -6,6 +6,8 @@ metadata:
     app: db
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: db    
@@ -26,3 +28,10 @@ spec:
         ports:
           - containerPort: 5432
             name: postgres
+        volumeMounts:
+          - mountPath: /var/lib/postgresql/data
+            name: data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: db-data

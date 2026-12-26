@@ -21,7 +21,7 @@ flowchart LR
 | `vote` | Python web app for casting a vote | NodePort 31000 |
 | `redis` | Queue of votes waiting to be processed | ClusterIP 6379 |
 | `worker` | .NET process that moves votes from Redis to Postgres | None, nothing connects to it |
-| `db` | Postgres, stores one vote per browser | ClusterIP 5432 |
+| `db` | Postgres, stores one vote per browser on a PersistentVolumeClaim | ClusterIP 5432 |
 | `result` | Node.js web app that shows the totals | NodePort 31001 |
 
 ## Run it
@@ -46,6 +46,8 @@ To remove everything:
 ```bash
 kubectl delete -f deployments/
 ```
+
+This also deletes the PersistentVolumeClaim, and the stored votes with it.
 
 ## Things to try
 
@@ -79,5 +81,4 @@ kubectl scale deployment worker --replicas=1
 
 ## Known limitations
 
-- Postgres has no persistent storage, so votes are lost when its pod is replaced.
 - The database password is a plain-text demo value.
