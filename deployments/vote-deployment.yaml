@@ -5,7 +5,7 @@ metadata:
   labels:
     app: vote
 spec:
-  replicas: 1
+  # No replicas here: the HorizontalPodAutoscaler in vote-hpa.yaml sets the count
   selector:
     matchLabels:
       app: vote    
@@ -21,3 +21,6 @@ spec:
         ports:
           - containerPort: 80
             name: vote
+        resources:
+          requests:
+            cpu: 100m

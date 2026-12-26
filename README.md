@@ -30,6 +30,7 @@ Requires [minikube](https://minikube.sigs.k8s.io/docs/start/) and `kubectl`.
 
 ```bash
 minikube start
+minikube addons enable metrics-server   # CPU readings for autoscaling
 kubectl apply -f deployments/
 kubectl get pods
 ```
@@ -51,13 +52,18 @@ This also deletes the PersistentVolumeClaim, and the stored votes with it.
 
 ## Things to try
 
-Scale the front end:
+Generate load and watch `vote` scale out. A HorizontalPodAutoscaler keeps it between 1 and 5 pods, aiming for an average of 50% of the requested CPU:
 
 ```bash
-kubectl scale deployment vote --replicas=3
+kubectl run load --image=busybox --restart=Never -- sh -c "while true; do wget -q -O- http://vote:8080 > /dev/null; done"
+kubectl get hpa vote -w
 ```
 
-The vote page shows which pod served it, so repeated requests show the load being spread.
+The vote page shows which pod served it, so repeated requests show the load being spread. Stop the load, and the extra pods are removed after about five minutes:
+
+```bash
+kubectl delete pod load
+```
 
 Release a broken image, then roll back. The site stays up throughout:
 
